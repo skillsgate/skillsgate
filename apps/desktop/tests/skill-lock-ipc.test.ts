@@ -24,7 +24,8 @@ test("skill mutations preflight the lock and preserve supported entries", async 
     })
   }
   const handlers = new Map<string, (...args: any[]) => Promise<any>>()
-  const bridge = { handlers, home, os }
+  const cachedSkillPaths: string[] = []
+  const bridge = { handlers, home, os, cachedSkillPaths }
   Object.assign(globalThis, { skillLockTest: bridge })
   t.after(() => Reflect.deleteProperty(globalThis, "skillLockTest"))
 
@@ -38,7 +39,9 @@ test("skill mutations preflight the lock and preserve supported entries", async 
     "./db/servers": `export class RemoteServerStore {}`,
     "./db/skills": `export class RemoteSkillStore {}`,
     "./db/favorites": `export class FavoritesStore {}`,
-    "./db/skills-cache": `export const loadCachedSkills = () => []; export const loadCachedSkillPaths = () => []; export const saveCachedSkills = () => {};`,
+    "./db/skills-cache": `export const loadCachedSkills = () => [];
+      export const loadCachedSkillPaths = () => globalThis.skillLockTest.cachedSkillPaths;
+      export const saveCachedSkills = () => {};`,
     "./db/trending-cache": `export const loadTrendingCache = () => []; export const saveTrendingCache = () => {};`,
     "./db/ssh": `export const testConnection = () => {}; export const syncRemoteServer = () => {};
       export const readRemoteFile = () => {}; export const writeRemoteFile = () => {};`,
@@ -211,4 +214,27 @@ test("skill mutations preflight the lock and preserve supported entries", async 
   assert.equal(updated.custom, original.custom)
   await call("skills:remove", "source")
   assert.deepEqual(JSON.parse(await fs.readFile(lockPath, "utf-8")), original)
+
+  await t.test("dropping a listed skill links its original folder without overwriting skills", async () => {
+    const destination = path.join(home, ".cursor", "skills", "source")
+    const existing = path.join(home, ".cursor", "skills", "kept")
+    await fs.mkdir(existing, { recursive: true })
+    await fs.writeFile(path.join(existing, "SKILL.md"), "Unrelated skill\n")
+    cachedSkillPaths.push(source, path.dirname(keptSkill))
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await call("skills:add-to-agent", "source", source, "cursor")
+      assert.equal(await fs.realpath(destination), await fs.realpath(source))
+    }
+    assert.equal(await fs.readFile(path.join(source, "SKILL.md"), "utf-8"), "Updated source skill\n")
+    await assert.rejects(
+      call("skills:add-to-agent", "kept", path.dirname(keptSkill), "cursor"),
+      /already exists/i,
+    )
+    assert.equal(await fs.readFile(path.join(existing, "SKILL.md"), "utf-8"), "Unrelated skill\n")
+    await assert.rejects(
+      call("skills:add-to-agent", "kept", existing, "claude-code"),
+      /access denied/i,
+    )
+  })
 })

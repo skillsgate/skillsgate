@@ -2495,17 +2495,36 @@ Add your skill instructions here.
     "skills:add-to-agent",
     async (_event, skillName: string, canonicalPath: string, agentName: string) => {
       const safeName = sanitizeName(skillName)
+      if (!safeName || safeName === "." || safeName === "..") {
+        throw new Error(`Invalid skill name: ${skillName}`)
+      }
+      if (!Object.hasOwn(agentRegistry, agentName)) throw new Error(`Unknown agent: ${agentName}`)
       const agent = agentRegistry[agentName]
-      if (!agent) throw new Error(`Unknown agent: ${agentName}`)
 
-      const resolvedCanonical = path.resolve(canonicalPath)
-      if (!resolvedCanonical.startsWith(path.resolve(CANONICAL_SKILLS_DIR))) {
-        throw new Error("Access denied: canonical path is outside local skill storage")
+      // The library also lists skills in tool folders, scan paths, and
+      // symlink targets. Only link a skill the scanner actually found.
+      const listedPath = path.resolve(canonicalPath)
+      if (!loadCachedSkillPaths().some((skillPath) => path.resolve(skillPath) === listedPath)) {
+        throw new Error("Access denied: skill is outside the installed library")
+      }
+      const source = await fs.realpath(listedPath)
+      if (!(await fileExists(path.join(source, "SKILL.md")))) {
+        throw new Error(`Skill "${skillName}" is no longer available`)
       }
 
-      const result = await installSkillToAgent(resolvedCanonical, safeName, agent)
-      if (!result.success) {
-        throw new Error(result.error || "Failed to add skill to target agent")
+      const destination = path.join(agent.globalSkillsDir, safeName)
+      if (await isInsideDir(agent.globalSkillsDir, source)) {
+        throw new Error("Cannot link a skill inside its own folder")
+      }
+      await fs.mkdir(agent.globalSkillsDir, { recursive: true })
+      try {
+        const type = process.platform === "win32" ? "junction" : "dir"
+        await fs.symlink(source, destination, type)
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err
+        if ((await fs.realpath(destination).catch(() => null)) !== source) {
+          throw new Error(`A different skill named "${safeName}" already exists in ${agent.displayName}`)
+        }
       }
     },
   )

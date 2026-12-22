@@ -4,6 +4,8 @@ A mod for [Herdr](https://herdr.dev), the desktop app for coding agents. A mod i
 
 A skill is a folder with a `SKILL.md` file of instructions for a coding agent. SkillsGate keeps each skill once, in `~/.agents/skills`, and links it into the skills folder of each coding tool that should use it.
 
+For [standalone Rovo CLI](https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta), SkillsGate detects `~/.rovo` and links skills into `~/.rovo/skills`. The older `~/.rovodev` folder is separate.
+
 ![SkillsGate](preview.png)
 
 The panel has three tabs:

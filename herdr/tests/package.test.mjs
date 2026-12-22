@@ -10,7 +10,7 @@ test("registry matches the desktop app", () => {
   const block = src.slice(src.indexOf("const agentRegistry"), src.indexOf("// Canonical skill storage"));
   const desktop = [...block.matchAll(/name: "([^"]+)",\s+displayName: "([^"]+)",\s+shortCode: "([^"]+)"/g)]
     .map(([, name, displayName, shortCode]) => ({ name, displayName, shortCode }));
-  assert.equal(desktop.length, 25);
+  assert.equal(desktop.length, 26);
   assert.deepEqual(TOOLS.map(({ name, displayName, shortCode }) => ({ name, displayName, shortCode })), desktop);
   assert.equal(TOOLS.at(-1).name, UNIVERSAL);
 });
@@ -152,7 +152,7 @@ function desktopFolders(src) {
 
 test("the registry's folders and detect folders match the desktop app's, for every tool", () => {
   const desktop = desktopFolders(readFileSync("apps/desktop/src/main/ipc-handlers.ts", "utf8"));
-  assert.equal(desktop.length, 25);
+  assert.equal(desktop.length, 26);
   assert.deepEqual(
     TOOLS.map(({ name, dir, detect }) => ({ name, dir, detect })),
     desktop,
@@ -190,6 +190,7 @@ test("tool folders that are not $HOME/.<name>/skills", () => {
   assert.equal(dir("ob-1"), "${OB1_HOME:-$HOME/.ob1}/skills");
   assert.equal(dir("zed"), "${XDG_CONFIG_HOME:-$HOME/.config}/zed/skills");
   assert.equal(dir("muse-code"), "${XDG_CONFIG_HOME:-$HOME/.config}/muse/skills");
+  assert.equal(dir("rovo-cli"), "$HOME/.rovo/skills");
   assert.equal(dir("qwenpaw"), "$HOME/.qwenpaw/skill_pool");
   assert.equal(dir("universal"), "$HOME/.agents/skills");
   assert.deepEqual(TOOLS.find((t) => t.name === "openclaw").detect, ["$HOME/.openclaw", "$HOME/.clawdbot", "$HOME/.moltbot"]);

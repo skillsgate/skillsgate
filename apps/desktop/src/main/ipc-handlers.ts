@@ -251,6 +251,13 @@ const agentRegistry: Record<string, AgentEntry> = {
     globalSkillsDir: path.join(configHome, "muse", "skills"),
     detectInstalled: () => dirExists(path.join(configHome, "muse")),
   },
+  "rovo-cli": {
+    name: "rovo-cli",
+    displayName: "Rovo CLI",
+    shortCode: "RV",
+    globalSkillsDir: path.join(home, ".rovo", "skills"),
+    detectInstalled: () => dirExists(path.join(home, ".rovo")),
+  },
   universal: {
     name: "universal",
     displayName: "Universal (.agents/skills)",

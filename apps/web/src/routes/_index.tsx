@@ -85,6 +85,7 @@ const AGENTS = [
 	"QwenPaw",
 	"ZCode",
 	"Muse Code",
+	"Rovo CLI",
 ];
 
 const AGENT_LIST = `${AGENTS.slice(0, -1).join(", ")}, and ${AGENTS[AGENTS.length - 1]}`;

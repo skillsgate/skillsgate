@@ -40,6 +40,7 @@ const DISPLAY_NAME_TO_KEY: Record<string, string> = {
   QwenPaw: "qwenpaw",
   ZCode: "zcode",
   "Muse Code": "muse-code",
+  "Rovo CLI": "rovo-cli",
   "Universal (.agents/skills)": "universal",
 }
 

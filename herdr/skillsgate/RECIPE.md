@@ -108,7 +108,7 @@ Logic modules import no Herdr (Herdr's functions come in as arguments), so `node
 
 | File | Owns |
 |---|---|
-| `registry.js` | the 25 tools as data (below) |
+| `registry.js` | the 26 tools as data (below) |
 | `scripts.js` | every `sh` script, as strings |
 | `model.js` | the data: frontmatter, scan parsing, grouping into skills, paths, the lock, names and labels |
 | `view-model.js` | what each view shows: sections, chips, texts, the Machines cards, the dialogs' decisions |
@@ -163,7 +163,7 @@ From `herdr`: `exec` (as `exec("sh", ["-c", script, "skillsgate", ...args], { on
 
 ### The registry
 
-`registry.js` holds, for each of the 25 tools, `name`, `displayName`, `shortCode`, `dir` (its global skills folder), `detect` (folders whose presence means it is installed) and `program` (a key in Herdr's program table, for the mark, when there is one). `dir` and `detect` are `sh` expressions that the scan script expands on the machine it runs on. Order matters: it is the order of the chips and of the tool rows, and `universal` is last.
+`registry.js` holds, for each of the 26 tools, `name`, `displayName`, `shortCode`, `dir` (its global skills folder), `detect` (folders whose presence means it is installed) and `program` (a key in Herdr's program table, for the mark, when there is one). `dir` and `detect` are `sh` expressions that the scan script expands on the machine it runs on. Order matters: it is the order of the chips and of the tool rows, and `universal` is last.
 
 | name | displayName | shortCode | dir | detect | program |
 |---|---|---|---|---|---|
@@ -191,6 +191,7 @@ From `herdr`: `exec` (as `exec("sh", ["-c", script, "skillsgate", ...args], { on
 | qwenpaw | QwenPaw | QP | `$HOME/.qwenpaw/skill_pool` | `$HOME/.qwenpaw` | |
 | zcode | ZCode | ZC | `$HOME/.zcode/skills` | `$HOME/.zcode` | |
 | muse-code | Muse Code | MC | `${XDG_CONFIG_HOME:-$HOME/.config}/muse/skills` | `${XDG_CONFIG_HOME:-$HOME/.config}/muse` | muse |
+| rovo-cli | Rovo CLI | RV | `$HOME/.rovo/skills` | `$HOME/.rovo` | |
 | universal | Universal (.agents/skills) | UA | `$HOME/.agents/skills` | `$HOME` | |
 
 A tool's name in the panel is its display name without a trailing note in parentheses, so "Universal (.agents/skills)" reads "Universal". A tool counts as present on a machine when any `detect` folder exists.

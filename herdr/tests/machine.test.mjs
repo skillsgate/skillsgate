@@ -66,6 +66,19 @@ test("link creates the tool's skills folder", async () => {
   assert.equal(isLink(h.path(".windsurf/skills/alpha")), true);
   assert.equal(exists(h.path(".windsurf/skills/alpha/SKILL.md")), true);
 });
+test("scan and link use the standalone Rovo CLI skills folder", async () => {
+  const { h, m, r, skill } = await setup({
+    ".agents/skills/alpha/SKILL.md": SKILL("alpha"),
+    ".rovo/skills/local/SKILL.md": SKILL("local"),
+    ".rovodev/skills/legacy/SKILL.md": SKILL("legacy"),
+  });
+  assert.deepEqual(r.scan.tools.filter((t) => t.detected).map((t) => t.name), ["rovo-cli", "universal"]);
+  assert.deepEqual(skill("local").tools, ["rovo-cli"]);
+  assert.equal(skill("legacy"), undefined);
+  assert.deepEqual(await m.link(null, r.scan, skill("alpha"), "rovo-cli"), { ok: true });
+  assert.equal(fs.realpathSync(h.path(".rovo/skills/alpha")), fs.realpathSync(h.path(".agents/skills/alpha")));
+  assert.equal(exists(h.path(".rovodev/skills/alpha")), false);
+});
 test("link replaces a stale symlink of the same name", async () => {
   const { h, m, r, skill } = await setup({ ...FIXTURE, ".cursor/skills/alpha": { link: "../nowhere" } });
   assert.deepEqual(await m.link(null, r.scan, skill("alpha"), "cursor"), { ok: true });

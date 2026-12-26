@@ -186,6 +186,13 @@ export const TOOLS = [
     program: "muse",
   },
   {
+    name: "rovo-cli",
+    displayName: "Rovo CLI",
+    shortCode: "RV",
+    dir: "$HOME/.rovo/skills",
+    detect: ["$HOME/.rovo"],
+  },
+  {
     name: UNIVERSAL,
     displayName: "Universal (.agents/skills)",
     shortCode: "UA",
